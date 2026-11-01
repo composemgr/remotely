@@ -1,0 +1,46 @@
+
+name: remotely
+x-logging: &default-logging
+  options:
+    max-size: '5m'
+    max-file: '1'
+  driver: json-file
+
+services:
+  app:
+    image: immybot/remotely:latest
+    container_name: remotely-app
+    domainname: ${BASE_DOMAIN_NAME:-example.com}
+    hostname: ${BASE_HOST_NAME:-$HOSTNAME}
+    restart: always
+    pull_policy: always
+    logging: *default-logging
+    environment:
+      TZ: ${TZ:-America/New_York}
+      CONTAINER_NAME: remotely-app
+      HOSTNAME: ${BASE_HOST_NAME:-$HOSTNAME}
+      # ASP.NET Core hosting
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_HTTP_PORTS: '8080'
+      # Serilog log levels
+      Serilog__MinimumLevel__Override__System: Warning
+      Serilog__MinimumLevel__Override__Microsoft.AspNetCore: Warning
+      # Remotely application options
+      Remotely_ApplicationOptions__DbProvider: SQLite
+      Remotely_ConnectionStrings__SQLite: Data Source=/app/AppData/Remotely.db
+    volumes:
+      - './volumes/data/remotely:/app/AppData:z'
+    labels:
+      - 'cloudflare.enable=true'
+      - 'cloudflare.service=http://remotely-app:8080'
+      - 'cloudflare.hostname=${BASE_HOST_NAME:-$HOSTNAME}'
+    networks:
+      - remotely
+      - cloudflare
+
+networks:
+  remotely:
+    name: remotely
+    external: false
+  cloudflare:
+    external: true
