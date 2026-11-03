@@ -28,6 +28,12 @@ services:
       # Remotely application options
       Remotely_ApplicationOptions__DbProvider: SQLite
       Remotely_ConnectionStrings__SQLite: Data Source=/app/AppData/Remotely.db
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -f http://localhost:$${ASPNETCORE_HTTP_PORTS}/api/healthcheck || exit 1']
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
     volumes:
       - './volumes/data/remotely:/app/AppData:z'
     labels:
